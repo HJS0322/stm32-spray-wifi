@@ -44,8 +44,9 @@ static float g_PID_Kd = 0.0f;                  /* PID 微分系数 */
 #define NOZZLE_BIG_STEP_US         50          /* 按键粗调步长 (us) */
 
 /**************************************************
- *                打印参数
+ *                命令与打印缓冲区
  **************************************************/
+#define APP_CMD_BUF_SIZE           64          /* 每条命令的缓冲区字节数，含结尾的 '\0' */
 #define APP_PRINT_BUF_SIZE         300         /* App_Printf 缓冲区大小 */
 
 typedef enum
@@ -1039,8 +1040,8 @@ static void ProcessCommand(char *cmd, const char *from)
  **************************************************/
 int main(void)
 {
-    char     serial_cmd[64];
-    char     wifi_cmd[64];
+    char     serial_cmd[APP_CMD_BUF_SIZE];
+    char     wifi_cmd[APP_CMD_BUF_SIZE];
     uint8_t  key_num;
     float    actual_flow;
     uint32_t pulse_count;
@@ -1069,8 +1070,7 @@ int main(void)
     g_LastFlowTick = g_msTicks;
 
     /* ---- WiFi 最后初始化 ----
-     * 连不上热点时这里会阻塞一段时间; 此时水泵/喷头已经输出 1000us 停止脉宽,
-     * 不会因为 PA6/PA7 悬空而误动作.
+     * 连接热点可能阻塞，因此先为水泵和喷头分别设置停止脉宽。
      */
     WIFI_Init();
 
@@ -1192,6 +1192,6 @@ int main(void)
             }
         }
 
-        Delay_ms(10);                           /* 主循环周期 10ms */
+        Delay_ms(10);                           /* 每轮末尾延时，循环周期还包含本轮处理时间 */
     }
 }
