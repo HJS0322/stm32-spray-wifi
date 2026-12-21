@@ -1,0 +1,13 @@
+/*
+!/.gitignore
+!/README.md
+!/spray.uvprojx
+!/Nozzle.c
+!/User/
+!/Library/
+!/HARDWARE/
+!/Start/
+/HARDWARE/wifi_local.h
+*.o
+*.bak
+*.tmp
